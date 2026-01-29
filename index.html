@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>To Scorpio: 星辰軌跡 (Main)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Noto+Serif+TC:wght@300;500;700&display=swap');
+
+        :root { --color-deep-space: #050510; }
+        body { margin: 0; overflow: hidden; background-color: var(--color-deep-space); user-select: none; }
+
+        /* 1. 核心背景层 (保持不变) */
+        #global-three-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: auto; }
+        #canvas-bg { position: fixed; top: 0; left: 0; z-index: 2; pointer-events: none; }
+        #texture-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 5; pointer-events: none; background: radial-gradient(circle at center, transparent 50%, rgba(0,0,0,0.2) 100%), url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E"); background-size: cover, 150px 150px; mix-blend-mode: overlay; opacity: 0.7; }
+
+        /* 2. 核心修改：游戏 Iframe 层 */
+        #game-frame {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 10; border: none; background: transparent;
+            transition: opacity 0.5s ease;
+            /* 允许点击穿透 iframe 的透明区域，只在子元素(如按钮)有 pointer-events: auto 时阻挡 */
+            pointer-events: none; 
+        }
+
+        #loading-3d { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: rgba(255,255,255,0.5); font-family: 'Cinzel', sans-serif; pointer-events: none; z-index: 20; display: none; }
+        
+        /* 为了方便关卡调用，保留一些全局动画类 */
+        .fade-enter { opacity: 0; filter: blur(5px); }
+        .fade-enter-active { opacity: 1; filter: blur(0); transition: all 1.2s ease-out; }
+    </style>
+</head>
+<body>
+
+    <div id="global-three-bg"></div>
+    <canvas id="canvas-bg"></canvas>
+    <div id="texture-overlay"></div>
+    
+    <audio id="bgm" crossorigin="anonymous" loop>
+        <source src="https://raw.githubusercontent.com/2314696760-cmd/qlxbgm/b87e7d2ed3e5d989dc52013af7d49bbbd97e470d/qlxx.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="loading-3d">INITIALIZING...</div>
+
+    <iframe id="game-frame" src="level0.html" allowtransparency="true"></iframe>
+
+    <script type="module">
+        // 导入 Three.js
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+        import { FilmPass } from 'three/addons/postprocessing/FilmPass.js';
+
+        window.THREE = THREE; // 暴露给全局，供子页面或其他逻辑使用
+
+        // --- 1. 这里粘贴你原代码中所有的 Three.js 初始化逻辑 ---
+        // 为了缩短篇幅，我这里指代你原代码中的：
+        // CONFIG, CinematicShader, NebulaShader, curtainVertexShader, curtainFragmentShader
+        // initGlobalBackground(), createButterfly(), updateButterfly() 等所有函数
+        // 请直接使用你原代码中 <script type="module"> 到 window.initStage4Curtains 之前的所有内容
+        
+        // 必须包含的重要变量：globalScene, globalLyricGroup 等
+        
+        // --- 模拟粘贴原代码部分 (关键部分占位) ---
+        const CONFIG = { colors: { starYellow: 0xfaf0b4, starBlue: 0xb4dcfa }, bloom: { threshold: 0.1, strength: 0.8, radius: 0.5 } };
+        // (请务必保留原代码中所有 Shader 定义和 createButterfly 逻辑)
+        
+        // 初始化 3D 环境
+        // 把你原代码中的 initGlobalBackground() 函数体完整保留在这里
+        // 确保 globalScene, globalCamera, renderer 等被正确创建
+        
+        // (此处省略 500 行 Three.js 核心代码，请直接复用你原代码)
+        // ...
+        
+        // 只是为了演示逻辑，假设 initGlobalBackground 已经运行
+        // initGlobalBackground(); 
+
+        // --- 2. 游戏主控逻辑 (Game Manager) ---
+        window.game = {
+            currentLevelIndex: 0,
+            // 定义关卡顺序，对应你的文件名
+            levels: [
+                'level0.html', // 首页/Intro
+                'level1.html', // 收集糖果
+                'level2.html', // 共鸣
+                'level3.html', // 星座
+                // ... 继续添加
+            ],
+
+            // 切换到下一关
+            nextStage() {
+                this.currentLevelIndex++;
+                if (this.currentLevelIndex >= this.levels.length) {
+                    console.log("Game Over");
+                    return; 
+                }
+                this.loadLevel(this.levels[this.currentLevelIndex]);
+            },
+
+            // 加载指定关卡
+            loadLevel(url) {
+                const frame = document.getElementById('game-frame');
+                const loading = document.getElementById('loading-3d');
+                
+                // 转场动画
+                frame.style.opacity = 0;
+                loading.style.display = 'block';
+
+                // 清理上一关的 3D 残留 (如果有关卡特定的 3D 物体)
+                if (window.clearStage1Icons) window.clearStage1Icons();
+                if (window.clearQZZ) window.clearQZZ();
+                if (window.disposeStage4Curtains) window.dispose

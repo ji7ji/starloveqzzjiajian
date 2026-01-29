@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>Level 1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; background: transparent; overflow: hidden; pointer-events: none; }
+        .title-font { font-family: 'Cinzel', serif; letter-spacing: 0.2em; text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+        .center-ui {
+            position: absolute; top: 10%; width: 100%; text-align: center;
+            pointer-events: none; /* 文字不阻挡点击 3D 物体 */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="center-ui">
+        <h2 class="text-4xl title-font text-purple-100 mb-2">Collection</h2>
+        <p class="text-lg text-purple-300 tracking-widest" id="stage1-text">罐子里的糖果 (0/11)</p>
+    </div>
+
+    <script>
+        // 定义这一关的数据
+        const items = [{v:'🍬',c:'#FF69B4'},{v:'🍰',c:'#FFFACD'},{v:'👠',c:'#00FFFF'},{v:'🌅',c:'#FF4500'},{v:'🌷',c:'#FF1493'},{v:'🌙',c:'#FFD700'},{v:'🍪',c:'#D2691E'},{v:'🌸',c:'#FFB7C5'},{v:'🐱',c:'#E0C3FC'},{v:'♋',c:'#6495ED'},{v:'♏',c:'#DC143C'}];
+        let count = 0;
+
+        // 当页面加载时，告诉主文件生成 3D 图标
+        window.onload = function() {
+            // 检查主文件是否存在相关函数
+            if (window.parent && window.parent.initStage1Icons) {
+                
+                window.parent.initStage1Icons(items, (obj, event, _, item) => {
+                    // 这是点击回调函数，当主文件的 3D 物体被点击时触发
+                    
+                    // 1. 播放主文件音效
+                    if(window.parent.audio) window.parent.audio.playPop();
+                    
+                    // 2. 更新本页面的 UI
+                    count++;
+                    document.getElementById('stage1-text').innerText = `罐子里的糖果 (${count}/${items.length})`;
+                    
+                    // 3. 胜利判定
+                    if(count === items.length) {
+                        if(window.parent.audio) window.parent.audio.playSuccess();
+                        setTimeout(() => {
+                            // 切换到下一关 (level2.html)
+                            window.parent.game.nextStage();
+                        }, 2000);
+                    }
+                });
+            } else {
+                console.error("无法连接到主控文件");
+            }
+        };
+    </script>
+</body>
+</html>
